@@ -1,0 +1,6 @@
+{
+  "name": "CreatorPort",
+  "description": "Creator profile, link-in-bio, and digital product showcase platform with WhatsApp ordering",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
