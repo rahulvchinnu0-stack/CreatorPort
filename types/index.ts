@@ -156,3 +156,8 @@ export interface UserSession {
   username?: string;
   whatsappNumber?: string;
 }
+
+export type CustomLink = LinkItem;
+export type Product = ProductItem;
+export type Order = OrderItem;
+export type Customer = CustomerItem;

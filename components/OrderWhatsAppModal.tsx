@@ -27,13 +27,21 @@ export default function OrderWhatsAppModal({
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
 
+  const [loading, setLoading] = useState(false);
+
   if (!isOpen) return null;
 
   const totalAmount = product.price * quantity;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    const rawCreatorNumber = creator.whatsappNumber ? creator.whatsappNumber.replace(/[^\d]/g, '') : '';
+    if (!rawCreatorNumber) {
+      setError("WhatsApp ordering isn't available for this creator yet.");
+      return;
+    }
 
     if (!name.trim()) {
       setError('Please enter your full name.');
@@ -45,45 +53,52 @@ export default function OrderWhatsAppModal({
     }
 
     const cleanCustomerWhatsapp = whatsapp.replace(/[^\d+]/g, '');
+    setLoading(true);
 
-    // 1. Save order to database / store
-    store.createOrder({
-      profileId: creator.id,
-      productId: product.id,
-      productName: product.name,
-      productPrice: product.price,
-      quantity,
-      totalAmount,
-      customerName: name.trim(),
-      customerWhatsapp: cleanCustomerWhatsapp,
-      customerEmail: email.trim(),
-      customerNote: note.trim(),
-      status: 'New',
-    });
-
-    // 2. Prepare WhatsApp message
-    const formattedMessage = `Hello, I want to purchase a product through CreatorPort.\n\nProduct: ${product.name}\nPrice: ₹${product.price}\nQuantity: ${quantity}\nTotal: ₹${totalAmount}\n\nCustomer Details:\nName: ${name.trim()}\nWhatsApp: ${cleanCustomerWhatsapp}${email.trim() ? `\nEmail: ${email.trim()}` : ''}${note.trim() ? `\nNote: ${note.trim()}` : ''}\n\nPlease provide the payment details and next steps.\nThank you.`;
-
-    const creatorWhatsappNumber = creator.whatsappNumber.replace(/[^\d]/g, '') || '919876543210';
-    const waUrl = `https://wa.me/${creatorWhatsappNumber}?text=${encodeURIComponent(formattedMessage)}`;
-
-    // Trigger celebration confetti
     try {
-      confetti({
-        particleCount: 80,
-        spread: 60,
-        origin: { y: 0.6 },
+      // 1. Save order to database / store & Firestore
+      await store.createOrder({
+        profileId: creator.id,
+        productId: product.id,
+        productName: product.name,
+        productPrice: product.price,
+        quantity,
+        totalAmount,
+        customerName: name.trim(),
+        customerWhatsapp: cleanCustomerWhatsapp,
+        customerEmail: email.trim(),
+        customerNote: note.trim(),
+        status: 'New',
       });
-    } catch {
-      // ignore
+
+      // 2. Prepare WhatsApp message
+      const formattedMessage = `Hello, I want to purchase a product through CreatorPort.\n\nProduct: ${product.name}\nPrice: ₹${product.price}\nQuantity: ${quantity}\nTotal: ₹${totalAmount}\n\nCustomer Details:\nName: ${name.trim()}\nWhatsApp: ${cleanCustomerWhatsapp}${email.trim() ? `\nEmail: ${email.trim()}` : ''}${note.trim() ? `\nNote: ${note.trim()}` : ''}\n\nPlease provide the payment details and next steps.\nThank you.`;
+
+      const waUrl = `https://wa.me/${rawCreatorNumber}?text=${encodeURIComponent(formattedMessage)}`;
+
+      // Trigger celebration confetti
+      try {
+        confetti({
+          particleCount: 80,
+          spread: 60,
+          origin: { y: 0.6 },
+        });
+      } catch {
+        // ignore
+      }
+
+      setSubmitted(true);
+
+      // Open WhatsApp in new tab after brief delay
+      setTimeout(() => {
+        window.open(waUrl, '_blank');
+      }, 400);
+    } catch (err) {
+      console.error('Order creation error:', err);
+      setError("We couldn't create your order. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setSubmitted(true);
-
-    // Open WhatsApp in new tab after brief delay
-    setTimeout(() => {
-      window.open(waUrl, '_blank');
-    }, 400);
   };
 
   return (
@@ -221,10 +236,11 @@ export default function OrderWhatsAppModal({
             <div className="pt-2 space-y-3">
               <button
                 type="submit"
-                className="w-full py-3.5 px-4 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 text-base active:scale-[0.99]"
+                disabled={loading}
+                className="w-full py-3.5 px-4 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 text-base active:scale-[0.99] disabled:opacity-50 cursor-pointer"
               >
                 <MessageSquare className="w-5 h-5 fill-white" />
-                Continue to WhatsApp
+                {loading ? 'Creating Order...' : 'Continue to WhatsApp'}
               </button>
 
               <div className="flex items-center justify-center gap-2 text-xs text-slate-500 text-center font-medium">

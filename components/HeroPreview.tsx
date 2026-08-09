@@ -3,12 +3,75 @@
 import { useState } from 'react';
 import { BadgeCheck, Instagram, Youtube, Globe, Twitter, ShoppingBag, ExternalLink, ArrowRight } from 'lucide-react';
 import OrderWhatsAppModal from '@/components/OrderWhatsAppModal';
-import { INITIAL_PROFILES, INITIAL_PRODUCTS } from '@/lib/store';
-import { ProductItem } from '@/types';
+import { CreatorProfile, ProductItem } from '@/types';
+
+const DEMO_CREATOR: CreatorProfile = {
+  id: 'p-demo',
+  userId: 'u-demo',
+  name: 'Alex Morgan',
+  username: 'alexmorgan',
+  bio: 'Digital creator & entrepreneur helping creators build scalable online micro-businesses.',
+  category: 'Creator',
+  avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+  whatsappNumber: '919876543210',
+  verified: true,
+  socialLinks: {},
+  theme: {
+    mode: 'light',
+    primaryColor: '#2563EB',
+    accentColor: '#0D9488',
+    backgroundColor: '#FFFFFF',
+    textColor: '#0F172A',
+    buttonStyle: 'soft',
+    fontFamily: 'jakarta',
+    backgroundStyle: 'solid',
+  },
+  isPublic: true,
+  searchIndexable: true,
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+};
+
+const DEMO_PRODUCTS: ProductItem[] = [
+  {
+    id: 'prod-demo-1',
+    profileId: 'p-demo',
+    name: 'Creator Starter Kit',
+    description: '50+ reel hooks, caption templates, bio formulas & monetization checklists.',
+    price: 299,
+    currency: 'INR',
+    productType: 'Resource',
+    imageUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80',
+    featured: true,
+    active: true,
+    viewsCount: 1200,
+    buyClicksCount: 180,
+    ordersCount: 42,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: 'prod-demo-2',
+    profileId: 'p-demo',
+    name: 'Instagram Template Bundle',
+    description: '30 customizable Canva templates designed to boost follower conversion.',
+    price: 199,
+    currency: 'INR',
+    productType: 'Template',
+    imageUrl: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=600&q=80',
+    featured: true,
+    active: true,
+    viewsCount: 890,
+    buyClicksCount: 120,
+    ordersCount: 28,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+];
 
 export default function HeroPreview() {
-  const creator = INITIAL_PROFILES[0]; // Alex Morgan
-  const products = INITIAL_PRODUCTS.filter((p) => p.profileId === creator.id).slice(0, 2);
+  const creator = DEMO_CREATOR;
+  const products = DEMO_PRODUCTS;
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
 
   return (

@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useCreatorStore } from '@/hooks/use-store';
 import { store } from '@/lib/store';
+import { signOutUser } from '@/lib/firebase/auth';
 
 const NAV_ITEMS = [
   { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
@@ -41,9 +42,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [mobileOpen, setMobileOpen] = useState(false);
   const { activeProfile } = useCreatorStore();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await signOutUser();
+    } catch (err) {
+      console.error('Logout error:', err);
+    }
     store.setCurrentUser(null);
-    router.push('/');
+    router.push('/login');
   };
 
   const username = activeProfile?.username || 'alexmorgan';
